@@ -1,4 +1,0 @@
-[2026-05-09 17:48:46,476] 50 root - INFO - [2026-05-09 17:48:46] Incoming scan request for URL: www.google.com
-[2026-05-09 17:48:49,462] 101 root - ERROR - [2026-05-09 17:48:46] Error scanning www.google.com: RiskAnalysisEngine.get_risk_level() missing 1 required positional argument: 'confidence'
-[2026-05-09 17:49:12,291] 50 root - INFO - [2026-05-09 17:49:12] Incoming scan request for URL: www.google.com
-[2026-05-09 17:49:14,305] 101 root - ERROR - [2026-05-09 17:49:12] Error scanning www.google.com: RiskAnalysisEngine.get_risk_level() missing 1 required positional argument: 'confidence'
