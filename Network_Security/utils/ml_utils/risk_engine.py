@@ -74,7 +74,7 @@ class RiskAnalysisEngine:
         return factors, score
 
     def _check_virustotal(self, domain):
-        if not self.vt_api_key: return []
+        if not self.vt_api_key: return [], 0
         try:
             url = f"https://www.virustotal.com/api/v3/domains/{domain}"
             headers = {"x-apikey": self.vt_api_key}
