@@ -1,19 +1,24 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>NetGuard | AI Phishing Detection</title>
     <link rel="icon" type="image/png" href="/static/favicon.png">
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@300;500;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&family=Space+Grotesk:wght@300;500;700&display=swap"
+        rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         :root {
-            --primary: #4f46e5; /* Indigo 600 */
+            --primary: #4f46e5;
+            /* Indigo 600 */
             --secondary: #0ea5e9;
             --safe: #059669;
             --danger: #dc2626;
-            --bg: #f1f5f9; /* Slate 100 - Professional Off-White */
+            --bg: #f1f5f9;
+            /* Slate 100 - Professional Off-White */
             --card: #ffffff;
             --text-main: #0f172a;
             --text-muted: #64748b;
@@ -25,7 +30,7 @@
             color: var(--text-main);
             font-family: 'Outfit', sans-serif;
             min-height: 100vh;
-            background-image: 
+            background-image:
                 radial-gradient(at 0% 0%, rgba(79, 70, 229, 0.03) 0px, transparent 50%),
                 radial-gradient(at 100% 100%, rgba(14, 165, 233, 0.03) 0px, transparent 50%);
         }
@@ -37,8 +42,10 @@
             font-size: 1.4rem;
         }
 
-        .hero-section { padding: 60px 0; }
-        
+        .hero-section {
+            padding: 60px 0;
+        }
+
         h1 {
             font-family: 'Space Grotesk', sans-serif;
             font-weight: 700;
@@ -103,11 +110,31 @@
             position: relative;
         }
 
-        .circle-bg { fill: none; stroke: #f1f5f9; stroke-width: 3; }
-        .circle { fill: none; stroke-width: 3; stroke-linecap: round; transition: stroke-dasharray 1s ease; }
-        .percentage { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); font-size: 2.2rem; font-weight: 800; color: var(--text-main); }
+        .circle-bg {
+            fill: none;
+            stroke: #f1f5f9;
+            stroke-width: 3;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            transition: stroke-dasharray 1s ease;
+        }
+
+        .percentage {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
     </style>
 </head>
+
 <body>
     <nav class="navbar navbar-dark py-4">
         <div class="container">
@@ -122,7 +149,8 @@
         <div class="glass-card mx-auto" style="max-width: 700px;">
             <form id="predictForm">
                 <div class="mb-4">
-                    <input type="text" id="urlInput" name="url" class="form-control-custom w-100" placeholder="Paste URL to analyze..." required>
+                    <input type="text" id="urlInput" name="url" class="form-control-custom w-100"
+                        placeholder="Paste URL to analyze..." required>
                 </div>
                 <button type="submit" class="btn-primary-custom w-100 mb-4" id="scanBtn">
                     <span id="btnText">ANALYZE URL</span>
@@ -134,22 +162,43 @@
 
     <!-- Result Modal -->
     <div class="modal fade" id="resultModal" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content">
-                <div class="modal-body p-5 text-center">
+                <div class="modal-header border-0 pb-0">
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-5 pt-0 text-center">
                     <div id="modalUrl" class="text-muted small mb-3 text-truncate px-4"></div>
-                    <h3 id="modalResult" class="fw-bold mb-4"></h3>
-                    
-                    <div class="score-gauge">
-                        <svg viewBox="0 0 36 36" class="circular-chart">
-                            <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                            <path id="gaugeCircle" class="circle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
-                        </svg>
-                        <div id="modalPercentage" class="percentage">0%</div>
+                    <div id="riskBadge" class="mb-3 d-inline-block px-3 py-1 rounded-pill small fw-bold"></div>
+                    <h2 id="modalResult" class="fw-bold mb-4"></h2>
+
+                    <div class="row align-items-center mb-4 text-start">
+                        <div class="col-md-5 text-center">
+                            <div class="score-gauge mx-auto">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                    <path id="gaugeCircle" class="circle" stroke-dasharray="0, 100"
+                                        d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                </svg>
+                                <div id="modalPercentage" class="percentage">0%</div>
+                            </div>
+                            <div class="small text-muted fw-bold">AI CONFIDENCE</div>
+                        </div>
+                        <div class="col-md-7 border-start">
+                            <h6 class="fw-bold text-uppercase small text-muted mb-3">Detected Risk Factors:</h6>
+                            <ul id="riskFactors" class="list-unstyled small text-start ps-0">
+                                <!-- Factors will be injected here -->
+                            </ul>
+                        </div>
                     </div>
-                    
-                    <p id="modalDesc" class="text-muted mb-4 small"></p>
-                    <button type="button" class="btn btn-outline-light rounded-pill px-4" data-bs-dismiss="modal">Close</button>
+
+                    <div class="alert alert-light border small text-start mb-4">
+                        <strong>Security Assessment:</strong> <span id="modalDesc"></span>
+                    </div>
+
+                    <button type="button" class="btn btn-primary-custom px-5" data-bs-dismiss="modal">Acknowledge
+                        Risk</button>
                 </div>
             </div>
         </div>
@@ -159,13 +208,23 @@
     <script>
         const form = document.getElementById('predictForm');
         const modal = new bootstrap.Modal(document.getElementById('resultModal'));
-        
+
         form.onsubmit = async (e) => {
             e.preventDefault();
             const urlInput = document.getElementById('urlInput');
             const btnText = document.getElementById('btnText');
             const btnLoader = document.getElementById('btnLoader');
             const scanBtn = document.getElementById('scanBtn');
+
+            const urlValue = urlInput.value.trim();
+
+            // Professional URL Validation Regex
+            const urlPattern = /^(https?:\/\/)?([\da-z.-]+)\.([a-z.]{2,6})([\/\w .-]*)*\/?$/;
+
+            if (!urlPattern.test(urlValue) && !urlValue.includes('.')) {
+                alert('Please enter a valid URL or Domain name to analyze.');
+                return;
+            }
 
             // UI Loading state
             btnText.textContent = 'ANALYZING...';
@@ -183,24 +242,51 @@
                 const data = await response.json();
 
                 if (data.status === 'success') {
-                    // Update Modal
+                    // 1. Update Basic Info
                     document.getElementById('modalUrl').textContent = data.url;
                     const resEl = document.getElementById('modalResult');
-                    resEl.textContent = data.result.toUpperCase();
-                    resEl.className = data.result === 'Safe' ? 'fw-bold mb-4 text-success' : 'fw-bold mb-4 text-danger';
-                    
+                    resEl.textContent = data.prediction.toUpperCase();
+
+                    // 2. Update Risk Badge
+                    const badge = document.getElementById('riskBadge');
+                    badge.textContent = `LEVEL: ${data.risk_level.toUpperCase()}`;
+
+                    // 3. Dynamic Coloring based on Risk Level
+                    let color = '#10b981'; // Green
+                    if (data.risk_level === 'Critical' || data.risk_level === 'High Risk') color = '#ef4444';
+                    else if (data.risk_level === 'Medium Risk') color = '#f59e0b';
+                    else if (data.risk_level === 'Suspicious') color = '#6366f1';
+
+                    resEl.style.color = color;
+                    badge.style.backgroundColor = `${color}20`; // 20% opacity
+                    badge.style.color = color;
+
+                    // 4. Update Gauge
+                    const confidenceValue = parseFloat(data.confidence);
                     const circle = document.getElementById('gaugeCircle');
-                    circle.style.stroke = data.percentage > 80 ? '#10b981' : (data.percentage > 50 ? '#f59e0b' : '#ef4444');
-                    circle.setAttribute('stroke-dasharray', `${data.percentage}, 100`);
-                    
-                    document.getElementById('modalPercentage').textContent = `${data.percentage}%`;
-                    document.getElementById('modalDesc').textContent = `Our AI model is ${data.percentage}% confident that this URL is ${data.result.toLowerCase()}.`;
-                    
+                    circle.style.stroke = color;
+                    circle.setAttribute('stroke-dasharray', `${confidenceValue}, 100`);
+                    document.getElementById('modalPercentage').textContent = data.confidence;
+
+                    // 5. Update Risk Factors
+                    const factorList = document.getElementById('riskFactors');
+                    factorList.innerHTML = '';
+                    data.risk_factors.forEach(factor => {
+                        const li = document.createElement('li');
+                        li.className = 'mb-2 d-flex align-items-start';
+                        li.innerHTML = `<span class="me-2">⚠️</span> <span>${factor}</span>`;
+                        factorList.appendChild(li);
+                    });
+
+                    // 6. Update Description
+                    document.getElementById('modalDesc').textContent = `Our system detected a ${data.risk_level} threat. The AI model is ${data.confidence} confident in this assessment.`;
+
                     modal.show();
                 } else {
                     alert('Error: ' + data.message);
                 }
             } catch (err) {
+                console.error(err);
                 alert('Connection failed. Is the server running?');
             } finally {
                 btnText.textContent = 'ANALYZE URL';
@@ -210,4 +296,5 @@
         };
     </script>
 </body>
+
 </html>

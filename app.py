@@ -1,135 +1,96 @@
 import sys
 import os 
 import uvicorn
-
 import certifi
-ca = certifi.where()
-
-from dotenv import load_dotenv
-load_dotenv()
-mongo_db_url = os.getenv("MONGODB_URL_KEY")
-print(mongo_db_url)
-
+import pandas as pd
+import datetime
 import pymongo
+from dotenv import load_dotenv
+from fastapi import FastAPI, Request, Response, Form
+from fastapi.responses import HTMLResponse
+from fastapi.staticfiles import StaticFiles
+from fastapi.templating import Jinja2Templates
+from fastapi.middleware.cors import CORSMiddleware
+
 from Network_Security.exception.exception import NetworkSecurityException
 from Network_Security.logging.logger import logging
-from Network_Security.pipline.training_pipeline import TrainingPipeline
-
-from fastapi.middleware.cors import CORSMiddleware
-from fastapi import FastAPI, File, UploadFile,Request
-from uvicorn import run as app_run
-from fastapi.responses import Response
-from fastapi.responses import RedirectResponse
-import pandas as pd
-
 from Network_Security.utils.main_utils.utils import load_object
-from Network_Security.constant.training_pipeline import DATA_INGESTION_COLLECTION_NAME
-from Network_Security.constant.training_pipeline import DATA_INGESTION_DATABASE_NAME
 from Network_Security.utils.ml_utils.model.estimator import NetworkModel
-
-
+from Network_Security.utils.ml_utils.risk_engine import RiskAnalysisEngine
 from Network_Security.utils.ml_utils.feature_extraction import get_features_from_url
-from fastapi import Form
 
-client = pymongo.MongoClient(mongo_db_url, tlsCAFile=ca)
-database = client[DATA_INGESTION_DATABASE_NAME]
-collection = database[DATA_INGESTION_COLLECTION_NAME]
+# Load Environment Variables
+load_dotenv()
+mongo_db_url = os.getenv("MONGODB_URL_KEY")
+ca = certifi.where()
 
-from fastapi.staticfiles import StaticFiles
-
+# App Initialization
 app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
-origins = ["*"]
+templates = Jinja2Templates(directory="./templates")
 
+# Middleware
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,
+    allow_origins=["*"],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-from fastapi.templating import Jinja2Templates
-templates = Jinja2Templates(directory="./templates")
+risk_engine = RiskAnalysisEngine()
 
-@app.get("/", tags=["authentication"])
+@app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html")
-
-
-@app.get("/train")
-async def train_route():
-    try:
-        train_pipeline=TrainingPipeline()
-        train_pipeline.run_pipeline()
-        return Response("Training is successful")
-    except Exception as e:
-        raise NetworkSecurityException(e,sys)
+    return templates.TemplateResponse("index.html", {"request": request})
 
 @app.post("/predict_single")
 async def predict_single(request: Request, url: str = Form(...)):
+    timestamp = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    logging.info(f"[{timestamp}] Incoming scan request for URL: {url}")
+    
     try:
-        # Extract features from URL
+        if not url or not url.strip():
+            return {"status": "error", "message": "Empty URL provided"}
+
+        # 1. Feature Extraction
         df = get_features_from_url(url)
         
-        # Load model & preprocessor
-        preprocesor=load_object("Final_model/preprocessor.pkl")
-        final_model=load_object("Final_model/model.pkl")
-        network_model = NetworkModel(preprocessor=preprocesor,model=final_model)
+        # 2. ML Prediction
+        preprocesor = load_object("Final_model/preprocessor.pkl")
+        final_model = load_object("Final_model/model.pkl")
+        network_model = NetworkModel(preprocessor=preprocesor, model=final_model)
         
-        # Predict Class and Probability
-        y_pred = network_model.predict(df)
-        y_proba = network_model.predict_proba(df)
+        y_pred = network_model.predict(df)[0]
+        y_proba = network_model.predict_proba(df)[0]
         
-        # Calculate Safety Percentage
-        prob_safe = y_proba[0][0] 
-        percentage = round(prob_safe * 100, 2)
-        result = "Safe" if y_pred[0] == -1 or y_pred[0] == 0 else "Phishing"
+        ml_label = "Safe"
+        if y_pred == -1: ml_label = "Phishing"
+        elif y_pred == 0: ml_label = "Suspicious"
         
+        confidence = round(max(y_proba) * 100, 2)
+        
+        # 3. Rule-based Risk Analysis
+        risk_factors, heuristic_score = risk_engine.analyze_url(url)
+        
+        # 4. Final Security Assessment
+        security_prediction, final_risk_score = risk_engine.get_risk_level(heuristic_score, ml_label)
+        risk_level = security_prediction.replace(" Phishing", "")
+
         return {
             "url": url,
-            "result": result,
-            "percentage": percentage,
+            "prediction": security_prediction,
+            "confidence": f"{confidence}%",
+            "risk_score": final_risk_score,
+            "risk_level": risk_level,
+            "risk_factors": risk_factors if risk_factors else ["No immediate heuristic threats detected"],
+            "analysis_timestamp": timestamp,
             "status": "success"
         }
         
     except Exception as e:
-        return {"status": "error", "message": str(e)}
-    
-@app.post("/predict")
-async def predict_route(request: Request,file: UploadFile = File(...)):
-    try:
-        df=pd.read_csv(file.file)
-        #print(df)
-        preprocesor=load_object("Final_model/preprocessor.pkl")
-        final_model=load_object("Final_model/model.pkl")
-        network_model = NetworkModel(preprocessor=preprocesor,model=final_model)
-        print(df.iloc[0])
-        y_pred = network_model.predict(df)
-        print(y_pred)
-        df['predicted_column'] = y_pred
-        df['predicted_column'] = df['predicted_column'].replace(-1, 0)
-        # return df.to_json()
-        df.to_csv('prediction_output/output.csv')
-        table_html = df.to_html(classes='table table-striped')
-        print(table_html)
-        return templates.TemplateResponse(request=request, name="table.html", context={"table": table_html, "url": None, "result": None})
-        
-    except Exception as e:
-            raise NetworkSecurityException(e,sys)
+        logging.error(f"[{timestamp}] Error scanning {url}: {str(e)}")
+        return {"status": "error", "message": f"Scan failed: {str(e)}"}
 
-@app.get("/download")
-async def download_predict_file():
-    try:
-        from fastapi.responses import FileResponse
-        file_path = "prediction_output/output.csv"
-        if os.path.exists(file_path):
-            return FileResponse(file_path, media_type="text/csv", filename="network_prediction.csv")
-        else:
-            return Response("Prediction file not found. Please run prediction first.")
-    except Exception as e:
-        raise NetworkSecurityException(e, sys)
-    
 if __name__=="__main__":
-    uvicorn.run("app:app", host="localhost", port=8000, reload=True)
-
+    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
