@@ -1,0 +1,4 @@
+[2026-05-09 17:20:00,246] 50 root - INFO - [2026-05-09 17:20:00] Incoming scan request for URL: www.google.com
+[2026-05-09 17:20:38,967] 50 root - INFO - [2026-05-09 17:20:38] Incoming scan request for URL: https://www.google.com/
+[2026-05-09 17:21:31,262] 50 root - INFO - [2026-05-09 17:21:31] Incoming scan request for URL: www.llm.com
+[2026-05-09 17:21:40,395] 50 root - INFO - [2026-05-09 17:21:40] Incoming scan request for URL: www.llm.com

@@ -279,7 +279,7 @@
                     });
 
                     // 6. Update Description
-                    document.getElementById('modalDesc').textContent = `Our system detected a ${data.risk_level} threat. The AI model is ${data.confidence} confident in this assessment.`;
+                    document.getElementById('modalDesc').textContent = `This URL is classified as ${data.prediction}. The AI model is ${data.confidence} confident in this assessment.`;
 
                     modal.show();
                 } else {

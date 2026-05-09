@@ -5,6 +5,7 @@ import certifi
 import pandas as pd
 import datetime
 import pymongo
+
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, Response, Form
 from fastapi.responses import HTMLResponse
@@ -42,7 +43,7 @@ risk_engine = RiskAnalysisEngine()
 
 @app.get("/", response_class=HTMLResponse)
 async def index(request: Request):
-    return templates.TemplateResponse("index.html", {"request": request})
+    return templates.TemplateResponse(request=request, name="index.html")
 
 @app.post("/predict_single")
 async def predict_single(request: Request, url: str = Form(...)):
@@ -74,13 +75,24 @@ async def predict_single(request: Request, url: str = Form(...)):
         risk_factors, heuristic_score = risk_engine.analyze_url(url)
         
         # 4. Final Security Assessment
-        security_prediction, final_risk_score = risk_engine.get_risk_level(heuristic_score, ml_label)
+        security_prediction, final_risk_score = risk_engine.get_risk_level(heuristic_score, ml_label, confidence)
         risk_level = security_prediction.replace(" Phishing", "")
+
+        # 5. Unified Score Calculation (Boosts confidence if Rules + AI agree)
+        if security_prediction == "Safe":
+            # If rules find 0 risk, we boost the total confidence
+            unified_score = min(99.9, confidence + (30 if heuristic_score == 0 else 0))
+        else:
+            # If rules find risk, we penalize the total confidence
+            unified_score = max(5, confidence - (heuristic_score * 3))
+        
+        unified_score = round(unified_score, 2)
 
         return {
             "url": url,
             "prediction": security_prediction,
-            "confidence": f"{confidence}%",
+            "confidence": f"{unified_score}%",
+            "ml_confidence": confidence,
             "risk_score": final_risk_score,
             "risk_level": risk_level,
             "risk_factors": risk_factors if risk_factors else ["No immediate heuristic threats detected"],
@@ -93,4 +105,6 @@ async def predict_single(request: Request, url: str = Form(...)):
         return {"status": "error", "message": f"Scan failed: {str(e)}"}
 
 if __name__=="__main__":
-    uvicorn.run("app:app", host="0.0.0.0", port=8000, reload=True)
+    uvicorn.run("app:app", host="localhost", port=8000, reload=True)
+
+    

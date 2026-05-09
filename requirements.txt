@@ -11,5 +11,7 @@ fastapi
 uvicorn
 python-multipart
 jinja2
+python-whois
+requests
 
-# -e .
+#-e .

@@ -1,0 +1,6 @@
+[2026-05-09 17:41:41,172] 50 root - INFO - [2026-05-09 17:41:41] Incoming scan request for URL: www.ercmn.com
+[2026-05-09 17:42:12,254] 50 root - INFO - [2026-05-09 17:42:12] Incoming scan request for URL: www.ern.com
+[2026-05-09 17:42:37,723] 50 root - INFO - [2026-05-09 17:42:37] Incoming scan request for URL: www.ernwfb.com
+[2026-05-09 17:42:56,733] 50 root - INFO - [2026-05-09 17:42:56] Incoming scan request for URL: www.er.com
+[2026-05-09 17:42:58,353] 254 whois.whois - ERROR - Error trying to connect to socket: closing socket - [Errno 11001] getaddrinfo failed
+[2026-05-09 17:43:20,289] 50 root - INFO - [2026-05-09 17:43:20] Incoming scan request for URL: www.ercmn.com

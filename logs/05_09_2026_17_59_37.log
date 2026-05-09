@@ -1,0 +1,12 @@
+[2026-05-09 18:00:25,893] 50 root - INFO - [2026-05-09 18:00:25] Incoming scan request for URL: http://bankofamerica-secure-login-alert.com
+[2026-05-09 18:00:36,591] 50 root - INFO - [2026-05-09 18:00:36] Incoming scan request for URL: https://juice-shop.herokuapp.com/#/
+[2026-05-09 18:00:46,536] 50 root - INFO - [2026-05-09 18:00:46] Incoming scan request for URL: www.ercmn.com
+[2026-05-09 18:01:04,085] 50 root - INFO - [2026-05-09 18:01:04] Incoming scan request for URL: www.ercmn.com
+[2026-05-09 18:01:15,034] 50 root - INFO - [2026-05-09 18:01:15] Incoming scan request for URL: www.er.com
+[2026-05-09 18:01:16,489] 254 whois.whois - ERROR - Error trying to connect to socket: closing socket - [Errno 11001] getaddrinfo failed
+[2026-05-09 18:01:34,441] 50 root - INFO - [2026-05-09 18:01:34] Incoming scan request for URL: www.google.com
+[2026-05-09 18:01:46,657] 50 root - INFO - [2026-05-09 18:01:46] Incoming scan request for URL: www.youtube.com
+[2026-05-09 18:02:00,442] 50 root - INFO - [2026-05-09 18:02:00] Incoming scan request for URL: https://www.zepto.com/
+[2026-05-09 18:02:10,542] 50 root - INFO - [2026-05-09 18:02:10] Incoming scan request for URL: https://dcodetech.in/
+[2026-05-09 18:02:26,356] 50 root - INFO - [2026-05-09 18:02:26] Incoming scan request for URL: https://dcodetech.inqs
+[2026-05-09 18:03:46,842] 50 root - INFO - [2026-05-09 18:03:46] Incoming scan request for URL: www.qwrtyplmk.com
