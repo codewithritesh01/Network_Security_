@@ -134,7 +134,6 @@ class RiskAnalysisEngine:
 
         if risk_score >= 10:
             return "Critical Phishing", 10
-        
         if (ml_prediction == "Phishing" and confidence >= 80 and risk_score >= 7):
             return "Critical Phishing", 10
         elif (ml_prediction == "Phishing" or risk_score >= 7):

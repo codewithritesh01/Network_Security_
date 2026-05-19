@@ -3,7 +3,7 @@ services:
     name: network-security-app
     env: docker
     plan: free # or your preferred plan
-    region: oregon # or your preferred region
+    region: singapore # or your preferred region
     envVars:
       - key: MONGODB_URL_KEY
         sync: false # You will set this in the Render dashboard
