@@ -2,9 +2,7 @@
 
 NetGuard AI is a production-ready, hybrid cybersecurity system designed to identify and classify phishing websites in milliseconds. By combining a **30-feature Machine Learning classifier** with a **real-time Heuristic Threat Engine**, NetGuard AI delivers exceptional detection accuracy, transparent risk factor explanations, and high-performance scanning via a beautiful modern web application.
 
-🚀 **[Live Web App Demo](https://network-security-1n52.onrender.com)**
-
-![NetGuard AI Dashboard](assets/Screenshot%202026-05-19%20113710.png)
+🚀 **[Live Web App Demo](https://network-security-sktw.onrender.com)**
 
 ---
 
@@ -197,7 +195,7 @@ docker run -p 8000:8000 --env-file .env netguard-ai
 
 This project is pre-configured for automated Git-triggered deployments on **Render** (or any other container deployment engine) using `render.yaml`. 
 
-🚀 **Live Deployment URL:** [https://network-security-1n52.onrender.com](https://network-security-1n52.onrender.com)
+🚀 **Live Deployment URL:** [https://network-security-sktw.onrender.com](https://network-security-sktw.onrender.com)
 
 To host the app on Render:
 1. Connect your repository to Render.
